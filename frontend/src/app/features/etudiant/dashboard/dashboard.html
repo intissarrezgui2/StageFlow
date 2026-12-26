@@ -1,0 +1,42 @@
+<div class="page-header">
+  <h1>Bonjour {{ auth.user()?.prenom }} 👋</h1>
+  <p class="muted">Suivez vos candidatures et trouvez votre prochain stage.</p>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else {
+  <div class="stats-grid">
+    <div class="stat card"><span class="valeur">{{ total() }}</span><span class="libelle">Candidatures</span></div>
+    <div class="stat card"><span class="valeur">{{ enAttente() }}</span><span class="libelle">En attente</span></div>
+    <div class="stat card"><span class="valeur">{{ acceptees() }}</span><span class="libelle">Acceptées</span></div>
+    <div class="stat card"><span class="valeur">{{ refusees() }}</span><span class="libelle">Refusées</span></div>
+  </div>
+
+  <div class="actions mt-2">
+    <a routerLink="/offres" class="btn btn-primary">Chercher un stage</a>
+    <a routerLink="/etudiant/candidatures" class="btn btn-outline">Mes candidatures</a>
+    <a routerLink="/etudiant/profil" class="btn btn-outline">Compléter mon profil / CV</a>
+  </div>
+
+  <h2 class="mt-2">Dernières candidatures</h2>
+  @if (recentes().length === 0) {
+    <p class="etat-vide">Vous n'avez pas encore postulé. <a routerLink="/offres">Découvrez les offres</a>.</p>
+  } @else {
+    <ul class="liste">
+      @for (c of recentes(); track c.id) {
+        <li class="card row row-between">
+          <div>
+            <a [routerLink]="['/offres', c.offre.id]"><strong>{{ c.offre.titre }}</strong></a>
+            <div class="muted">
+              {{ c.offre.entreprise.nomEntreprise || 'Entreprise' }} · envoyée le {{ c.dateCandidature | date: 'dd/MM/yyyy' }}
+            </div>
+          </div>
+          <app-badge [texte]="libelle[c.statut]" [couleur]="couleur[c.statut]" />
+        </li>
+      }
+    </ul>
+  }
+}

@@ -1,0 +1,4 @@
+# Développement LOCAL uniquement.
+# MODÈLE : copier ce fichier sous le nom application-local.properties (ce dernier est ignoré par Git).
+app.jwt.secret=mettre-ici-une-cle-de-32-caracteres-minimum
+app.admin.password=mettre-ici-un-mot-de-passe-admin

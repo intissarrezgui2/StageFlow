@@ -1,0 +1,88 @@
+<p><a routerLink="/entreprise/offres">← Retour à mes offres</a></p>
+
+<div class="page-header">
+  <h1>{{ offreId() ? "Modifier l'offre" : 'Nouvelle offre' }}</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else {
+  @if (!offreId() && entreprise()?.statut !== 'VERIFIEE') {
+    <div class="alert alert-info">
+      Votre entreprise n'est pas encore vérifiée par l'administrateur : la création d'offre sera refusée tant que ce
+      n'est pas le cas.
+    </div>
+  }
+  @if (offreId()) {
+    <div class="alert alert-info">Chaque modification est enregistrée telle quelle ; le statut de l'offre ne change pas.</div>
+  }
+
+  <form class="card" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="o-titre">Titre *</label>
+        <input id="o-titre" formControlName="titre" [class.invalide]="invalide(form.controls.titre)" />
+        @if (invalide(form.controls.titre)) { <span class="erreur-champ">Le titre est obligatoire (255 caractères maximum).</span> }
+        @if (erreursServeur()['titre']) { <span class="erreur-champ">{{ erreursServeur()['titre'] }}</span> }
+      </div>
+      <div class="form-group">
+        <label for="o-domaine">Domaine</label>
+        <input id="o-domaine" formControlName="domaine" placeholder="Informatique" />
+      </div>
+      <div class="form-group">
+        <label for="o-type">Type de stage</label>
+        <select id="o-type" formControlName="typeStage">
+          <option value="">Non précisé</option>
+          @for (t of typesStage; track t.value) {
+            <option [value]="t.value">{{ t.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="o-duree">Durée (en mois)</label>
+        <input id="o-duree" type="number" min="1" formControlName="duree" [class.invalide]="invalide(form.controls.duree)" />
+        @if (invalide(form.controls.duree)) { <span class="erreur-champ">La durée doit être positive.</span> }
+        @if (erreursServeur()['duree']) { <span class="erreur-champ">{{ erreursServeur()['duree'] }}</span> }
+      </div>
+      <div class="form-group">
+        <label for="o-lieu">Lieu</label>
+        <input id="o-lieu" formControlName="localisation" placeholder="Tunis" />
+      </div>
+      <div class="form-group">
+        <label for="o-date">Date limite de candidature</label>
+        <input id="o-date" type="date" formControlName="dateLimite" />
+        @if (erreursServeur()['dateLimite']) { <span class="erreur-champ">{{ erreursServeur()['dateLimite'] }}</span> }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="o-desc">Description</label>
+      <textarea id="o-desc" rows="6" formControlName="description"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Compétences requises</label>
+      @if (toutesCompetences().length === 0) {
+        <p class="muted">Aucune compétence disponible (l'administrateur peut en ajouter).</p>
+      } @else {
+        <div class="chips">
+          @for (competence of toutesCompetences(); track competence.id) {
+            <label class="chip">
+              <input type="checkbox" [checked]="estCochee(competence.id)" (change)="basculer(competence.id)" />
+              {{ competence.nom }}
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="envoi()">
+        {{ offreId() ? 'Enregistrer les modifications' : "Créer l'offre" }}
+      </button>
+      <a routerLink="/entreprise/offres" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+}

@@ -1,0 +1,43 @@
+<div class="page-header">
+  <h1>Offres de stage</h1>
+  <p class="muted">Toutes les offres, tous statuts confondus ({{ total() }}).</p>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (offres().length === 0) {
+  <p class="etat-vide">Aucune offre.</p>
+} @else {
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Entreprise</th>
+          <th>Date limite</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of offres(); track o.id) {
+          <tr>
+            <td><a [routerLink]="['/offres', o.id]">{{ o.titre }}</a></td>
+            <td>{{ o.entreprise.nomEntreprise || '—' }}</td>
+            <td>{{ o.dateLimite ? (o.dateLimite | date: 'dd/MM/yyyy') : '—' }}</td>
+            <td><app-badge [texte]="libelle[o.statut]" [couleur]="couleur[o.statut]" /></td>
+            <td class="actions">
+              @if (o.statut === 'EN_ATTENTE') {
+                <button type="button" class="btn btn-success btn-sm" [disabled]="enCours() === o.id" (click)="decider(o, 'publier')">Publier</button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === o.id" (click)="decider(o, 'refuser')">Refuser</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="page()" [totalPages]="totalPages()" [total]="total()" (changer)="charger($event)" />
+}

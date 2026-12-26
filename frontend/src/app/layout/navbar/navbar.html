@@ -1,0 +1,42 @@
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a routerLink="/" class="brand" (click)="fermerMenu()">Stage<span>Flow</span></a>
+
+    <button
+      type="button"
+      class="burger"
+      aria-label="Ouvrir ou fermer le menu"
+      [attr.aria-expanded]="menuOuvert()"
+      (click)="basculerMenu()"
+    >
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="menu" [class.ouvert]="menuOuvert()">
+      <div class="menu-liens">
+        @for (lien of liens(); track lien.chemin) {
+          <a
+            [routerLink]="lien.chemin"
+            routerLinkActive="actif"
+            [routerLinkActiveOptions]="{ exact: lien.exact ?? false }"
+            (click)="fermerMenu()"
+            >{{ lien.libelle }}</a
+          >
+        }
+      </div>
+
+      <div class="menu-compte">
+        @if (auth.user(); as utilisateur) {
+          <span class="compte-nom">{{ utilisateur.prenom }} {{ utilisateur.nom }}</span>
+          <span class="badge badge-info">{{ libelleRole[utilisateur.role] }}</span>
+          <button type="button" class="btn btn-outline btn-sm" (click)="deconnecter()">
+            Déconnexion
+          </button>
+        } @else {
+          <a routerLink="/connexion" class="btn btn-outline btn-sm" (click)="fermerMenu()">Connexion</a>
+          <a routerLink="/inscription" class="btn btn-primary btn-sm" (click)="fermerMenu()">Inscription</a>
+        }
+      </div>
+    </nav>
+  </div>
+</header>

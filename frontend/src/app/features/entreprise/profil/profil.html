@@ -1,0 +1,56 @@
+<div class="page-header">
+  <h1>Profil de l'entreprise</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (profil(); as p) {
+  <section class="card">
+    <div class="row row-between">
+      <p class="muted">Email : {{ p.email }} (non modifiable)</p>
+      <app-badge [texte]="libelleVerif[p.statut]" [couleur]="couleurVerif[p.statut]" />
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="c-nomE">Nom de l'entreprise *</label>
+          <input id="c-nomE" formControlName="nomEntreprise" [class.invalide]="invalide(form.controls.nomEntreprise)" />
+          @if (invalide(form.controls.nomEntreprise)) { <span class="erreur-champ">Le nom de l'entreprise est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="c-secteur">Secteur</label>
+          <input id="c-secteur" formControlName="secteur" />
+        </div>
+        <div class="form-group">
+          <label for="c-loc">Localisation</label>
+          <input id="c-loc" formControlName="localisation" />
+        </div>
+        <div class="form-group">
+          <label for="c-site">Site web</label>
+          <input id="c-site" formControlName="siteWeb" placeholder="https://exemple.tn" [class.invalide]="invalide(form.controls.siteWeb)" />
+          @if (invalide(form.controls.siteWeb)) { <span class="erreur-champ">Doit commencer par http:// ou https://</span> }
+          @if (erreursServeur()['siteWeb']) { <span class="erreur-champ">{{ erreursServeur()['siteWeb'] }}</span> }
+        </div>
+        <div class="form-group">
+          <label for="c-nom">Nom du contact *</label>
+          <input id="c-nom" formControlName="nom" [class.invalide]="invalide(form.controls.nom)" />
+          @if (invalide(form.controls.nom)) { <span class="erreur-champ">Obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="c-prenom">Prénom du contact *</label>
+          <input id="c-prenom" formControlName="prenom" [class.invalide]="invalide(form.controls.prenom)" />
+          @if (invalide(form.controls.prenom)) { <span class="erreur-champ">Obligatoire.</span> }
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="c-desc">Description (255 caractères maximum)</label>
+        <textarea id="c-desc" rows="4" formControlName="description" maxlength="255"></textarea>
+        @if (erreursServeur()['description']) { <span class="erreur-champ">{{ erreursServeur()['description'] }}</span> }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="envoi()">Enregistrer</button>
+    </form>
+  </section>
+}

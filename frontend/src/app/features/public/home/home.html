@@ -1,0 +1,51 @@
+<section class="hero">
+  <h1>Trouvez le stage qui vous correspond</h1>
+  <p>
+    StageFlow met en relation les étudiants et les entreprises, et centralise tout le
+    parcours : recherche, candidature et suivi jusqu'à la décision de l'entreprise.
+  </p>
+  <div class="hero-actions">
+    <a routerLink="/offres" class="btn btn-primary">Voir les offres</a>
+    @if (auth.estConnecte()) {
+      <a [routerLink]="auth.urlAccueil()" class="btn btn-outline">Mon espace</a>
+    } @else {
+      <a routerLink="/inscription" class="btn btn-outline">Créer un compte</a>
+    }
+  </div>
+</section>
+
+<section class="grid avantages">
+  <article class="card">
+    <h3>Recherche avancée</h3>
+    <p class="muted">Trouvez des offres selon votre domaine, votre ville et vos compétences.</p>
+  </article>
+  <article class="card">
+    <h3>Suivi des candidatures</h3>
+    <p class="muted">Visualisez les offres auxquelles vous avez postulé et leur état d'avancement.</p>
+  </article>
+  <article class="card">
+    <h3>Gestion pour les entreprises</h3>
+    <p class="muted">Publiez vos offres, recevez les candidatures et sélectionnez vos candidats.</p>
+  </article>
+</section>
+
+<section>
+  <div class="page-header">
+    <h2>Dernières offres</h2>
+    <a routerLink="/offres" class="btn btn-outline btn-sm">Toutes les offres</a>
+  </div>
+
+  @if (chargement()) {
+    <div class="spinner" role="status" aria-label="Chargement"></div>
+  } @else if (erreur()) {
+    <div class="alert alert-danger">{{ erreur() }}</div>
+  } @else if (offres().length === 0) {
+    <p class="etat-vide">Aucune offre publiée pour le moment.</p>
+  } @else {
+    <div class="grid">
+      @for (offre of offres(); track offre.id) {
+        <app-offre-carte [offre]="offre" />
+      }
+    </div>
+  }
+</section>

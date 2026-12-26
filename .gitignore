@@ -1,0 +1,20 @@
+# Frontend
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+
+# Backend
+Backend/target/
+Backend/.idea/
+
+# Personal files
+Backend/uploads/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/

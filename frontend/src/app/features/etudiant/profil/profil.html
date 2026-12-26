@@ -1,0 +1,90 @@
+<div class="page-header">
+  <h1>Mon profil</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (profil(); as p) {
+  <section class="card">
+    <h2>Informations personnelles</h2>
+    <p class="muted">Email : {{ p.email }} (non modifiable)</p>
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="p-nom">Nom *</label>
+          <input id="p-nom" formControlName="nom" [class.invalide]="invalide(form.controls.nom)" />
+          @if (invalide(form.controls.nom)) { <span class="erreur-champ">Le nom est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="p-prenom">Prénom *</label>
+          <input id="p-prenom" formControlName="prenom" [class.invalide]="invalide(form.controls.prenom)" />
+          @if (invalide(form.controls.prenom)) { <span class="erreur-champ">Le prénom est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="p-formation">Formation</label>
+          <input id="p-formation" formControlName="formation" />
+        </div>
+        <div class="form-group">
+          <label for="p-etab">Établissement</label>
+          <input id="p-etab" formControlName="etablissement" />
+        </div>
+        <div class="form-group">
+          <label for="p-niveau">Niveau</label>
+          <input id="p-niveau" formControlName="niveau" />
+        </div>
+        <div class="form-group">
+          <label for="p-ville">Ville</label>
+          <input id="p-ville" formControlName="ville" />
+        </div>
+        <div class="form-group">
+          <label for="p-tel">Téléphone</label>
+          <input id="p-tel" formControlName="telephone" placeholder="12345678 ou +21612345678"
+                 [class.invalide]="invalide(form.controls.telephone)" />
+          @if (invalide(form.controls.telephone)) {
+            <span class="erreur-champ">8 chiffres, avec +216 facultatif.</span>
+          }
+          @if (erreursServeur()['telephone']) { <span class="erreur-champ">{{ erreursServeur()['telephone'] }}</span> }
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="envoi()">Enregistrer</button>
+    </form>
+  </section>
+
+  <section class="card mt-2">
+    <h2>Mes compétences</h2>
+    @if (toutesCompetences().length === 0) {
+      <p class="muted">Aucune compétence n'est disponible pour le moment.</p>
+    } @else {
+      <div class="chips">
+        @for (competence of toutesCompetences(); track competence.id) {
+          <label class="chip">
+            <input type="checkbox" [checked]="estCochee(competence.id)" (change)="basculer(competence.id)" />
+            {{ competence.nom }}
+          </label>
+        }
+      </div>
+      <button type="button" class="btn btn-primary mt-1" [disabled]="envoiCompetences()" (click)="enregistrerCompetences()">
+        Enregistrer les compétences
+      </button>
+    }
+  </section>
+
+  <section class="card mt-2">
+    <h2>Mon CV</h2>
+    @if (p.cvPath) {
+      <p>Un CV est enregistré.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-outline" (click)="telechargerCv()">Télécharger</button>
+        <button type="button" class="btn btn-danger" (click)="supprimerCv()">Supprimer</button>
+      </div>
+    } @else {
+      <p class="muted">Aucun CV enregistré.</p>
+    }
+    <div class="form-group mt-1">
+      <label for="cv">{{ p.cvPath ? 'Remplacer le CV' : 'Déposer un CV' }} (PDF, 5 Mo maximum)</label>
+      <input id="cv" type="file" accept="application/pdf,.pdf" [disabled]="envoiCv()" (change)="choisirFichier($event)" />
+    </div>
+  </section>
+}

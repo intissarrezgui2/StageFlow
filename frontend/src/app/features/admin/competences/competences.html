@@ -1,0 +1,25 @@
+<div class="page-header">
+  <h1>Compétences</h1>
+</div>
+
+<form class="card row" [formGroup]="form" (ngSubmit)="ajouter()" novalidate>
+  <div class="form-group">
+    <label for="nom">Nouvelle compétence</label>
+    <input id="nom" formControlName="nom" placeholder="Angular" />
+  </div>
+  <button type="submit" class="btn btn-primary" [disabled]="envoi()">Ajouter</button>
+</form>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (competences().length === 0) {
+  <p class="etat-vide">Aucune compétence.</p>
+} @else {
+  <div class="chips mt-2">
+    @for (c of competences(); track c.id) {
+      <span class="chip">{{ c.nom }}</span>
+    }
+  </div>
+}

@@ -1,0 +1,151 @@
+<div class="card carte-auth carte-auth-large">
+  <h1>Créer un compte</h1>
+
+  <div class="onglets">
+    <button type="button" class="btn btn-outline" [class.actif]="type() === 'ETUDIANT'" (click)="choisir('ETUDIANT')">
+      Je suis étudiant
+    </button>
+    <button type="button" class="btn btn-outline" [class.actif]="type() === 'ENTREPRISE'" (click)="choisir('ENTREPRISE')">
+      Je suis une entreprise
+    </button>
+  </div>
+
+  @if (erreur()) {
+    <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+  }
+
+  @if (type() === 'ETUDIANT') {
+    <form [formGroup]="formEtudiant" (ngSubmit)="inscrireEtudiant()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="e-nom">Nom *</label>
+          <input id="e-nom" formControlName="nom" [class.invalide]="invalide(formEtudiant.controls.nom)" />
+          @if (invalide(formEtudiant.controls.nom)) { <span class="erreur-champ">Le nom est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="e-prenom">Prénom *</label>
+          <input id="e-prenom" formControlName="prenom" [class.invalide]="invalide(formEtudiant.controls.prenom)" />
+          @if (invalide(formEtudiant.controls.prenom)) { <span class="erreur-champ">Le prénom est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="e-email">Email *</label>
+          <input id="e-email" type="email" formControlName="email" autocomplete="username"
+                 [class.invalide]="invalide(formEtudiant.controls.email)" />
+          @if (invalide(formEtudiant.controls.email)) { <span class="erreur-champ">Saisissez un email valide.</span> }
+          @if (erreursServeur()['email']) { <span class="erreur-champ">{{ erreursServeur()['email'] }}</span> }
+        </div>
+        <div class="form-group">
+          <label for="e-mdp">Mot de passe * (8 caractères minimum)</label>
+          <input id="e-mdp" type="password" formControlName="motDePasse" autocomplete="new-password"
+                 [class.invalide]="invalide(formEtudiant.controls.motDePasse)" />
+          @if (invalide(formEtudiant.controls.motDePasse)) {
+            <span class="erreur-champ">Le mot de passe doit contenir de 8 à 72 caractères.</span>
+          }
+          @if (erreursServeur()['motDePasse']) { <span class="erreur-champ">{{ erreursServeur()['motDePasse'] }}</span> }
+        </div>
+        <div class="form-group">
+          <label for="e-formation">Formation</label>
+          <input id="e-formation" formControlName="formation" placeholder="Licence Informatique" />
+        </div>
+        <div class="form-group">
+          <label for="e-etab">Établissement</label>
+          <input id="e-etab" formControlName="etablissement" placeholder="Université SESAME" />
+        </div>
+        <div class="form-group">
+          <label for="e-niveau">Niveau</label>
+          <input id="e-niveau" formControlName="niveau" placeholder="L3" />
+        </div>
+        <div class="form-group">
+          <label for="e-ville">Ville</label>
+          <input id="e-ville" formControlName="ville" />
+        </div>
+        <div class="form-group">
+          <label for="e-tel">Téléphone</label>
+          <input id="e-tel" formControlName="telephone" placeholder="12345678"
+                 [class.invalide]="invalide(formEtudiant.controls.telephone)" />
+          @if (invalide(formEtudiant.controls.telephone)) {
+            <span class="erreur-champ">8 chiffres, préfixe +216 facultatif.</span>
+          }
+          @if (erreursServeur()['telephone']) { <span class="erreur-champ">{{ erreursServeur()['telephone'] }}</span> }
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="envoi()">
+        {{ envoi() ? 'Création…' : 'Créer mon compte étudiant' }}
+      </button>
+    </form>
+  } @else {
+    <form [formGroup]="formEntreprise" (ngSubmit)="inscrireEntreprise()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="s-nomEntreprise">Nom de l'entreprise *</label>
+          <input id="s-nomEntreprise" formControlName="nomEntreprise"
+                 [class.invalide]="invalide(formEntreprise.controls.nomEntreprise)" />
+          @if (invalide(formEntreprise.controls.nomEntreprise)) {
+            <span class="erreur-champ">Le nom de l'entreprise est obligatoire.</span>
+          }
+        </div>
+        <div class="form-group">
+          <label for="s-secteur">Secteur</label>
+          <input id="s-secteur" formControlName="secteur" placeholder="Informatique" />
+        </div>
+        <div class="form-group">
+          <label for="s-nom">Nom du contact *</label>
+          <input id="s-nom" formControlName="nom" [class.invalide]="invalide(formEntreprise.controls.nom)" />
+          @if (invalide(formEntreprise.controls.nom)) { <span class="erreur-champ">Le nom est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="s-prenom">Prénom du contact *</label>
+          <input id="s-prenom" formControlName="prenom" [class.invalide]="invalide(formEntreprise.controls.prenom)" />
+          @if (invalide(formEntreprise.controls.prenom)) { <span class="erreur-champ">Le prénom est obligatoire.</span> }
+        </div>
+        <div class="form-group">
+          <label for="s-email">Email *</label>
+          <input id="s-email" type="email" formControlName="email" autocomplete="username"
+                 [class.invalide]="invalide(formEntreprise.controls.email)" />
+          @if (invalide(formEntreprise.controls.email)) { <span class="erreur-champ">Saisissez un email valide.</span> }
+          @if (erreursServeur()['email']) { <span class="erreur-champ">{{ erreursServeur()['email'] }}</span> }
+        </div>
+        <div class="form-group">
+          <label for="s-mdp">Mot de passe * (8 caractères minimum)</label>
+          <input id="s-mdp" type="password" formControlName="motDePasse" autocomplete="new-password"
+                 [class.invalide]="invalide(formEntreprise.controls.motDePasse)" />
+          @if (invalide(formEntreprise.controls.motDePasse)) {
+            <span class="erreur-champ">Le mot de passe doit contenir de 8 à 72 caractères.</span>
+          }
+          @if (erreursServeur()['motDePasse']) { <span class="erreur-champ">{{ erreursServeur()['motDePasse'] }}</span> }
+        </div>
+        <div class="form-group">
+          <label for="s-loc">Localisation</label>
+          <input id="s-loc" formControlName="localisation" placeholder="Tunis" />
+        </div>
+        <div class="form-group">
+          <label for="s-web">Site web</label>
+          <input id="s-web" formControlName="siteWeb" placeholder="https://www.exemple.tn"
+                 [class.invalide]="invalide(formEntreprise.controls.siteWeb)" />
+          @if (invalide(formEntreprise.controls.siteWeb)) {
+            <span class="erreur-champ">Doit commencer par http:// ou https://</span>
+          }
+          @if (erreursServeur()['siteWeb']) { <span class="erreur-champ">{{ erreursServeur()['siteWeb'] }}</span> }
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="s-desc">Description (255 caractères maximum)</label>
+        <textarea id="s-desc" formControlName="description"
+                  [class.invalide]="invalide(formEntreprise.controls.description)"></textarea>
+        @if (invalide(formEntreprise.controls.description)) {
+          <span class="erreur-champ">255 caractères maximum.</span>
+        }
+      </div>
+      <div class="alert alert-info">
+        Après l'inscription, un administrateur doit vérifier votre entreprise avant que vous puissiez publier des offres.
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="envoi()">
+        {{ envoi() ? 'Création…' : 'Créer mon compte entreprise' }}
+      </button>
+    </form>
+  }
+
+  <p class="text-center mt-2 muted">
+    Déjà inscrit ? <a routerLink="/connexion">Se connecter</a>
+  </p>
+</div>

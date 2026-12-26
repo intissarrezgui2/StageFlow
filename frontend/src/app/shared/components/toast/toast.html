@@ -1,0 +1,12 @@
+<div class="zone-toasts" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <button
+      type="button"
+      class="toast"
+      [class]="'toast toast-' + toast.type"
+      (click)="toastService.fermer(toast.id)"
+    >
+      {{ toast.message }}
+    </button>
+  }
+</div>
