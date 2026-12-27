@@ -1,0 +1,62 @@
+<div class="page-header">
+  <h1>Utilisateurs</h1>
+</div>
+
+<div class="form-group filtres">
+  <label for="role">Rôle</label>
+  <select id="role" name="role" [(ngModel)]="role" (ngModelChange)="charger()">
+    <option value="">Tous</option>
+    <option value="ETUDIANT">Étudiants</option>
+    <option value="ENTREPRISE">Entreprises</option>
+    <option value="ADMIN">Administrateurs</option>
+  </select>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (utilisateurs().length === 0) {
+  <p class="etat-vide">Aucun utilisateur.</p>
+} @else {
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Vérification</th>
+          <th>Compte</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of utilisateurs(); track u.id) {
+          <tr>
+            <td>
+              {{ u.prenom }} {{ u.nom }}
+              @if (u.nomEntreprise) { <div class="muted">{{ u.nomEntreprise }}</div> }
+            </td>
+            <td>{{ u.email }}</td>
+            <td>{{ libelleRole[u.role] }}</td>
+            <td>
+              @if (u.statutVerification) {
+                <app-badge [texte]="libelleVerif[u.statutVerification]" [couleur]="couleurVerif[u.statutVerification]" />
+              } @else { — }
+            </td>
+            <td><app-badge [texte]="u.actif ? 'Actif' : 'Désactivé'" [couleur]="u.actif ? 'success' : 'danger'" /></td>
+            <td>
+              @if (u.role !== 'ADMIN') {
+                <button type="button" class="btn btn-sm" [class.btn-danger]="u.actif" [class.btn-success]="!u.actif"
+                        [disabled]="enCours() === u.id" (click)="basculer(u)">
+                  {{ u.actif ? 'Désactiver' : 'Activer' }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

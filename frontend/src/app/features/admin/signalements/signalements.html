@@ -1,0 +1,52 @@
+<div class="page-header">
+  <h1>Signalements</h1>
+</div>
+
+<div class="form-group filtres">
+  <label for="statut">Statut</label>
+  <select id="statut" name="statut" [(ngModel)]="statut" (ngModelChange)="charger()">
+    <option value="">Tous</option>
+    <option value="EN_ATTENTE">En attente</option>
+    <option value="TRAITE">Traités</option>
+    <option value="REJETE">Rejetés</option>
+  </select>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (signalements().length === 0) {
+  <p class="etat-vide">Aucun signalement pour ce filtre.</p>
+} @else {
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Offre</th>
+          <th>Motif</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of signalements(); track s.id) {
+          <tr>
+            <td><a [routerLink]="['/offres', s.offreId]">{{ s.offreTitre }}</a></td>
+            <td class="texte-pre">{{ s.motif }}</td>
+            <td>{{ s.dateSignalement | date: 'dd/MM/yyyy' }}</td>
+            <td><app-badge [texte]="libelle[s.statut]" [couleur]="couleur[s.statut]" /></td>
+            <td class="actions">
+              @if (s.statut === 'EN_ATTENTE') {
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === s.id" (click)="traiter(s, true)">Retirer l'offre</button>
+                <button type="button" class="btn btn-outline btn-sm" [disabled]="enCours() === s.id" (click)="traiter(s, false)">Traiter</button>
+                <button type="button" class="btn btn-outline btn-sm" [disabled]="enCours() === s.id" (click)="rejeter(s)">Rejeter</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,42 @@
+<div class="page-header">
+  <h1>Mes candidatures</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (candidatures().length === 0) {
+  <p class="etat-vide">Aucune candidature pour le moment. <a routerLink="/offres">Voir les offres</a></p>
+} @else {
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Offre</th>
+          <th>Entreprise</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of candidatures(); track c.id) {
+          <tr>
+            <td><a [routerLink]="['/offres', c.offre.id]">{{ c.offre.titre }}</a></td>
+            <td>{{ c.offre.entreprise.nomEntreprise || '—' }}</td>
+            <td>{{ c.dateCandidature | date: 'dd/MM/yyyy' }}</td>
+            <td><app-badge [texte]="libelle[c.statut]" [couleur]="couleur[c.statut]" /></td>
+            <td>
+              @if (c.statut === 'EN_ATTENTE') {
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === c.id" (click)="annuler(c)">
+                  Annuler
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

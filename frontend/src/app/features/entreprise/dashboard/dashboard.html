@@ -1,0 +1,42 @@
+<div class="page-header">
+  <h1>Espace entreprise</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (profil(); as p) {
+  <div class="card row row-between">
+    <div>
+      <h2>{{ p.nomEntreprise || 'Mon entreprise' }}</h2>
+      <p class="muted">{{ p.email }}</p>
+    </div>
+    <app-badge [texte]="libelleVerif[p.statut]" [couleur]="couleurVerif[p.statut]" />
+  </div>
+
+  @if (p.statut === 'EN_ATTENTE') {
+    <div class="alert alert-info mt-1">
+      Votre compte est en attente de vérification par l'administrateur. Vous pourrez publier des offres une fois
+      l'entreprise vérifiée.
+    </div>
+  } @else if (p.statut === 'REFUSEE') {
+    <div class="alert alert-danger mt-1">Votre entreprise a été refusée. Contactez l'administrateur.</div>
+  }
+
+  <div class="stats-grid mt-2">
+    <div class="stat card"><span class="valeur">{{ total() }}</span><span class="libelle">Offres</span></div>
+    <div class="stat card"><span class="valeur">{{ nb('EN_ATTENTE') }}</span><span class="libelle">En attente de validation</span></div>
+    <div class="stat card"><span class="valeur">{{ nb('PUBLIEE') }}</span><span class="libelle">Publiées</span></div>
+    <div class="stat card"><span class="valeur">{{ nb('CLOTUREE') }}</span><span class="libelle">Clôturées</span></div>
+  </div>
+
+  <div class="actions mt-2">
+    @if (p.statut === 'VERIFIEE') {
+      <a routerLink="/entreprise/offres/nouvelle" class="btn btn-primary">Publier une offre</a>
+    }
+    <a routerLink="/entreprise/offres" class="btn btn-outline">Mes offres</a>
+    <a routerLink="/entreprise/candidatures" class="btn btn-outline">Candidatures reçues</a>
+    <a routerLink="/entreprise/profil" class="btn btn-outline">Profil</a>
+  </div>
+}

@@ -1,0 +1,80 @@
+<div class="page-header">
+  <h1>Candidatures reçues</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (offres().length === 0) {
+  <p class="etat-vide">
+    Aucune offre publiée pour le moment : les candidatures apparaîtront ici.
+    <a routerLink="/entreprise/offres">Voir mes offres</a>
+  </p>
+} @else {
+  <div class="form-group">
+    <label for="offre">Offre</label>
+    <select id="offre" [ngModel]="offreChoisie()" (ngModelChange)="choisir($event)">
+      @for (o of offres(); track o.id) {
+        <option [ngValue]="o.id">{{ o.titre }} ({{ o.statut === 'PUBLIEE' ? 'publiée' : 'clôturée' }})</option>
+      }
+    </select>
+  </div>
+
+  @if (chargementListe()) {
+    <div class="spinner" role="status" aria-label="Chargement"></div>
+  } @else if (candidatures().length === 0) {
+    <p class="etat-vide">Aucune candidature pour cette offre.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidat</th>
+            <th>Formation</th>
+            <th>Compétences</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of candidatures(); track c.id) {
+            <tr>
+              <td>
+                <strong>{{ c.etudiant.prenom }} {{ c.etudiant.nom }}</strong>
+                <div class="muted">{{ c.etudiant.email }}</div>
+                @if (c.etudiant.telephone) { <div class="muted">{{ c.etudiant.telephone }}</div> }
+              </td>
+              <td>
+                {{ c.etudiant.formation || '—' }}
+                @if (c.etudiant.etablissement) { <div class="muted">{{ c.etudiant.etablissement }}</div> }
+                @if (c.etudiant.niveau) { <div class="muted">{{ c.etudiant.niveau }}</div> }
+              </td>
+              <td>
+                <div class="chips">
+                  @for (comp of c.etudiant.competences; track comp.id) {
+                    <span class="chip">{{ comp.nom }}</span>
+                  } @empty {
+                    <span class="muted">—</span>
+                  }
+                </div>
+              </td>
+              <td>{{ c.dateCandidature | date: 'dd/MM/yyyy' }}</td>
+              <td><app-badge [texte]="libelle[c.statut]" [couleur]="couleur[c.statut]" /></td>
+              <td class="actions">
+                @if (c.etudiant.aUnCv) {
+                  <button type="button" class="btn btn-outline btn-sm" (click)="telechargerCv(c)">CV</button>
+                }
+                @if (c.statut === 'EN_ATTENTE') {
+                  <button type="button" class="btn btn-success btn-sm" [disabled]="enCours() === c.id" (click)="decider(c, 'accepter')">Accepter</button>
+                  <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === c.id" (click)="decider(c, 'refuser')">Refuser</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

@@ -1,0 +1,44 @@
+<div class="page-header row row-between">
+  <h1>Mes offres</h1>
+  <a routerLink="/entreprise/offres/nouvelle" class="btn btn-primary">Nouvelle offre</a>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (offres().length === 0) {
+  <p class="etat-vide">Vous n'avez pas encore créé d'offre.</p>
+} @else {
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Lieu</th>
+          <th>Date limite</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of offres(); track o.id) {
+          <tr>
+            <td><a [routerLink]="['/offres', o.id]">{{ o.titre }}</a></td>
+            <td>{{ o.localisation || '—' }}</td>
+            <td>{{ o.dateLimite ? (o.dateLimite | date: 'dd/MM/yyyy') : '—' }}</td>
+            <td><app-badge [texte]="libelle[o.statut]" [couleur]="couleur[o.statut]" /></td>
+            <td class="actions">
+              <a [routerLink]="['/entreprise/offres', o.id, 'modifier']" class="btn btn-outline btn-sm">Modifier</a>
+              @if (o.statut === 'PUBLIEE') {
+                <button type="button" class="btn btn-outline btn-sm" [disabled]="enCours() === o.id" (click)="cloturer(o)">Clôturer</button>
+              }
+              <button type="button" class="btn btn-danger btn-sm" [disabled]="enCours() === o.id" (click)="supprimer(o)">Supprimer</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted mt-1">Une offre créée est « En attente » jusqu'à sa validation par l'administrateur.</p>
+}

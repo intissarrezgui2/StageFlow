@@ -1,0 +1,16 @@
+@if (totalPages() > 1) {
+  <nav class="pagination" aria-label="Pagination">
+    <button type="button" class="btn btn-outline btn-sm" [disabled]="page() <= 0" (click)="aller(page() - 1)">
+      ← Précédent
+    </button>
+    <span class="muted">Page {{ page() + 1 }} sur {{ totalPages() }} ({{ total() }} résultats)</span>
+    <button
+      type="button"
+      class="btn btn-outline btn-sm"
+      [disabled]="page() + 1 >= totalPages()"
+      (click)="aller(page() + 1)"
+    >
+      Suivant →
+    </button>
+  </nav>
+}

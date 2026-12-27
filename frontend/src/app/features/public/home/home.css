@@ -1,0 +1,26 @@
+.hero {
+  text-align: center;
+  padding: 3.5rem 1rem 3rem;
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  max-width: 18ch;
+  margin: 0 auto 1rem;
+}
+.hero p {
+  max-width: 60ch;
+  margin: 0 auto 1.75rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+.hero-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.avantages {
+  margin-bottom: 2.5rem;
+}

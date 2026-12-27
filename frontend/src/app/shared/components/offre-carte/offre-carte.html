@@ -1,0 +1,37 @@
+<article class="card card-lien offre-carte">
+  <div class="row row-between">
+    <h3>
+      <a [routerLink]="['/offres', offre().id]">{{ offre().titre }}</a>
+    </h3>
+    @if (offre().typeStage; as type) {
+      <span class="badge badge-info">{{ libelleType[type] }}</span>
+    }
+  </div>
+  <p class="muted">
+    {{ offre().entreprise.nomEntreprise || 'Entreprise' }}
+    @if (offre().localisation) {
+      · {{ offre().localisation }}
+    }
+    @if (offre().duree) {
+      · {{ offre().duree }} mois
+    }
+  </p>
+  @if (offre().description) {
+    <p class="description-courte">{{ offre().description }}</p>
+  }
+  @if (offre().competencesRequises.length > 0) {
+    <div class="chips">
+      @for (competence of offre().competencesRequises; track competence.id) {
+        <span class="chip">{{ competence.nom }}</span>
+      }
+    </div>
+  }
+  <div class="row row-between mt-1">
+    <span class="muted">
+      @if (offre().dateLimite) {
+        Date limite : {{ offre().dateLimite | date: 'dd/MM/yyyy' }}
+      }
+    </span>
+    <a [routerLink]="['/offres', offre().id]" class="btn btn-outline btn-sm">Voir l'offre</a>
+  </div>
+</article>

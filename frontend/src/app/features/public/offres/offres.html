@@ -1,0 +1,51 @@
+<div class="page-header">
+  <h1>Offres de stage</h1>
+</div>
+
+<form class="card filtres" [formGroup]="form" (ngSubmit)="rechercher()">
+  <div class="form-group">
+    <label for="f-domaine">Domaine</label>
+    <input id="f-domaine" formControlName="domaine" placeholder="Informatique" />
+  </div>
+  <div class="form-group">
+    <label for="f-loc">Ville</label>
+    <input id="f-loc" formControlName="localisation" placeholder="Tunis" />
+  </div>
+  <div class="form-group">
+    <label for="f-comp">Compétence</label>
+    <select id="f-comp" formControlName="competenceId">
+      <option value="">Toutes</option>
+      @for (competence of competences(); track competence.id) {
+        <option [value]="competence.id">{{ competence.nom }}</option>
+      }
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="f-tri">Trier par</label>
+    <select id="f-tri" formControlName="tri">
+      @for (option of options; track option.valeur) {
+        <option [value]="option.valeur">{{ option.libelle }}</option>
+      }
+    </select>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary">Rechercher</button>
+    <button type="button" class="btn btn-outline" (click)="reinitialiser()">Réinitialiser</button>
+  </div>
+</form>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (offres().length === 0) {
+  <p class="etat-vide">Aucune offre ne correspond à votre recherche.</p>
+} @else {
+  <p class="muted">{{ total() }} offre(s) trouvée(s)</p>
+  <div class="grid">
+    @for (offre of offres(); track offre.id) {
+      <app-offre-carte [offre]="offre" />
+    }
+  </div>
+  <app-pagination [page]="page()" [totalPages]="totalPages()" [total]="total()" (changer)="charger($event)" />
+}

@@ -1,0 +1,35 @@
+<div class="page-header">
+  <h1>Administration</h1>
+</div>
+
+@if (chargement()) {
+  <div class="spinner" role="status" aria-label="Chargement"></div>
+} @else if (erreur()) {
+  <div class="alert alert-danger">{{ erreur() }}</div>
+} @else if (stats(); as s) {
+  <h2>Utilisateurs</h2>
+  <div class="stats-grid">
+    <div class="stat card"><span class="valeur">{{ s.etudiants }}</span><span class="libelle">Étudiants</span></div>
+    <div class="stat card"><span class="valeur">{{ s.entreprises }}</span><span class="libelle">Entreprises</span></div>
+    <a routerLink="/admin/entreprises" class="stat card card-lien"><span class="valeur">{{ s.entreprisesEnAttente }}</span><span class="libelle">Entreprises à vérifier</span></a>
+    <div class="stat card"><span class="valeur">{{ s.entreprisesVerifiees }}</span><span class="libelle">Entreprises vérifiées</span></div>
+    <div class="stat card"><span class="valeur">{{ s.entreprisesRefusees }}</span><span class="libelle">Entreprises refusées</span></div>
+  </div>
+
+  <h2 class="mt-2">Offres</h2>
+  <div class="stats-grid">
+    <div class="stat card"><span class="valeur">{{ s.offres }}</span><span class="libelle">Offres au total</span></div>
+    <a routerLink="/admin/offres" class="stat card card-lien"><span class="valeur">{{ s.offresEnAttente }}</span><span class="libelle">Offres à valider</span></a>
+    <div class="stat card"><span class="valeur">{{ s.offresPubliees }}</span><span class="libelle">Publiées</span></div>
+    <div class="stat card"><span class="valeur">{{ s.offresCloturees }}</span><span class="libelle">Clôturées</span></div>
+    <div class="stat card"><span class="valeur">{{ s.offresRefusees }}</span><span class="libelle">Refusées</span></div>
+  </div>
+
+  <h2 class="mt-2">Candidatures et signalements</h2>
+  <div class="stats-grid">
+    <div class="stat card"><span class="valeur">{{ s.candidatures }}</span><span class="libelle">Candidatures</span></div>
+    <div class="stat card"><span class="valeur">{{ s.candidaturesEnAttente }}</span><span class="libelle">En attente</span></div>
+    <div class="stat card"><span class="valeur">{{ s.candidaturesAcceptees }}</span><span class="libelle">Acceptées</span></div>
+    <a routerLink="/admin/signalements" class="stat card card-lien"><span class="valeur">{{ s.signalementsEnAttente }}</span><span class="libelle">Signalements à traiter</span></a>
+  </div>
+}
