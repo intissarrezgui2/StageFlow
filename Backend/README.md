@@ -13,7 +13,7 @@ Le Frontend (Angular) tourne sur `http://localhost:4200` et appelle cette API su
 **Prérequis** : JDK 21, MySQL 8 démarré (utilisateur `root`, mot de passe `root` par défaut), IntelliJ IDEA, Postman.
 
 1. **Créer la configuration locale** : dans le dossier du projet (à côté de `pom.xml`), copier le fichier
-   `application-local.properties.example` sous le nom `application-local.properties`, puis y mettre une clé JWT
+   `application-local.properties.example` sous le nom `application-local.properties.of`, puis y mettre une clé JWT
    (32 caractères minimum) et un mot de passe administrateur. Ce fichier est ignoré par Git : il ne part jamais sur GitHub.
    Sans lui (et sans variables d'environnement), l'application refuse de démarrer.
 2. **Lancer** (depuis le dossier du projet) :
@@ -21,7 +21,7 @@ Le Frontend (Angular) tourne sur `http://localhost:4200` et appelle cette API su
    - PowerShell : `.\mvnw.cmd spring-boot:run`
 3. L'API écoute sur `http://localhost:8080`. La base `stageflow_db` et ses tables sont créées automatiquement.
    Un compte administrateur est créé au premier démarrage (email `admin@stageflow.tn`, mot de passe = celui de votre
-   `application-local.properties`). Les CV déposés sont rangés dans le dossier `uploads/cv` du projet.
+   `application-local.properties.of`). Les CV déposés sont rangés dans le dossier `uploads/cv` du projet.
 
 Construire un JAR (sans lancer le test par défaut, qui démarre toute l'application sur la vraie base) :
 
@@ -30,12 +30,12 @@ Construire un JAR (sans lancer le test par défaut, qui démarre toute l'applica
 java -jar target\backend-0.0.1-SNAPSHOT.jar
 ```
 
-(À lancer depuis le dossier du projet pour que `application-local.properties` soit trouvé.)
+(À lancer depuis le dossier du projet pour que `application-local.properties.of` soit trouvé.)
 
 ## 2. Configuration
 
 Toutes les valeurs ont un défaut de développement, **sauf `JWT_SECRET` et `ADMIN_PASSWORD`** qui n'ont aucune valeur par défaut
-dans les fichiers versionnés. Elles viennent de `application-local.properties` (développement) ou de variables d'environnement.
+dans les fichiers versionnés. Elles viennent de `application-local.properties.of` (développement) ou de variables d'environnement.
 
 | Variable | Rôle | Défaut |
 |---|---|---|
@@ -52,7 +52,7 @@ Le profil `prod` (`SPRING_PROFILES_ACTIVE=prod`) rend aussi `DB_PASSWORD` et `CO
 Déploiement en ligne : hors périmètre de la V1. Si un jour : HTTPS obligatoire (le jeton circule dans l'en-tête
 `Authorization`), utilisateur MySQL dédié, sauvegarde de la base et de `uploads/`.
 
-**À ne jamais commiter** : `application-local.properties`, `uploads/`, `target/`, `.idea/`, tout fichier contenant un mot de passe.
+**À ne jamais commiter** : `application-local.properties.of`, `uploads/`, `target/`, `.idea/`, tout fichier contenant un mot de passe.
 
 ## 3. Comment ça marche (pour la présentation)
 
